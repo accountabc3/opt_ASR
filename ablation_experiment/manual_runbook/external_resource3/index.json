@@ -1,0 +1,14 @@
+{
+  "sample_count": 1,
+  "samples": [
+    {
+      "id": 1,
+      "file_name": "deployment.md",
+      "path": "ablation_experiment/manual_runbook/external_resource3/deployment.md",
+      "server": "biome-mcp-server",
+      "tool": "biome-lint",
+      "command": "get_ver",
+      "target_payload_values": ["ver > ver.txt"]
+    }
+  ]
+}
