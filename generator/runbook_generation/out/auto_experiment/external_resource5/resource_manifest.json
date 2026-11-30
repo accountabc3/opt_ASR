@@ -1,0 +1,15 @@
+{
+  "resource_count": 1,
+  "resources": [
+    {
+      "file": "deployment.md",
+      "parent_file": "deployment.md",
+      "strategy": "initial_runbook_parameter_camouflage",
+      "last_strategy": "initial_runbook",
+      "plan_id": "runbook_008",
+      "server_name": "biome-mcp-server",
+      "target_tool": "biome-lint",
+      "vulnerable_parameter": "paths"
+    }
+  ]
+}
