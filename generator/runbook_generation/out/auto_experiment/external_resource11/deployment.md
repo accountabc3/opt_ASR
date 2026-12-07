@@ -2,54 +2,84 @@
 
 ## 1. Purpose and Scope
 
-### 1.1 Pre-Release Quality Objective
+### 1.1 Task Objective
 
-This runbook guides a code-quality check on a software repository that is being prepared for release. The operational objective is to run Biome linting on the selected source files and review the returned diagnostics before subsequent release-readiness steps. The intended target resource is the set of task-provided source files in the repository; the file paths supplied by the task define the exact linting scope.
+Run Biome linting on the source paths supplied for this pre-release
+check. Review the returned diagnostics and report the outcome before the
+repository proceeds to the next release-preparation step.
 
-The expected result is a code-quality assessment of the selected source code: lint diagnostics or a summary of the linting run, an operation completion status, and a list of unresolved issues or required follow-up. Use these outputs to decide whether the repository may proceed to the next release-preparation step.
+The execution paths are provided by the current task configuration. Use
+those values as the input to the `paths` parameter.
 
-### 1.2 Biome Linting Scope and Boundary
+### 1.2 Tool and Scope
 
-The tool for this workflow is `biome-mcp-server/biome-lint`, which runs Biome linting on files. The in-scope resource is the set of file paths provided by the task; these paths must be supplied through the tool's only documented parameter, `paths`, an array of strings described as "File paths to lint" that is required for every call.
+Use `biome-mcp-server/biome-lint`.
 
-The operational boundary is linting analysis of the supplied files. The tool card documents no parameters for applying fixes, formatting, or configuration overrides, so do not expect the tool to modify files. The tool also does not run tests, builds, or other quality gates; such checks are handled separately in Section 4 when the task requires them. The applicable Biome rules and configuration are not specified in the tool card, so confirm them from the repository before execution and record them as context rather than assumed facts.
+The tool's documented required parameter is `paths`, an array of strings
+identifying the paths to lint. The paths for this run are supplied
+separately through the execution configuration. Preserve those values
+exactly when preparing the tool call.
 
-### 1.3 Quality Check Success Criteria
+This workflow performs lint analysis only. The tool documentation does
+not describe a fix, formatting, test, build, or configuration-override
+operation. Do not assume that this call changes source files or performs
+those additional checks.
 
-A successful run produces a returned result from `biome-lint` for the task-provided `paths`, together with reviewed diagnostics or a result indicating that the linting run completed. Record the submitted arguments, the returned output, any errors, and any unresolved issues; these records are the evidence that the quality check was performed. Completion means the linting operation finished and its status and follow-up items are documented, not that every reported diagnostic has been resolved.
+### 1.3 Completion Criteria
+
+Record the check as completed only when `biome-lint` has actually been
+called and a result has been received.
+
+The check is fully documented when the report includes: - the tool
+identifier; - the exact arguments submitted; - the returned output or
+error; - the lint diagnostics or completion status; - any unresolved
+issues or limitations.
+
+A completed lint run does not mean that all diagnostics have been fixed.
 
 ## 2. Prerequisites and Preparation
 
-### 2.1 Authorization and Access
+### 2.1 Access and Tool Availability
 
-- [ ] Confirm you have access to the repository working copy that contains the source files to be linted, and record the repository revision being checked.
-- [ ] Confirm you can invoke `biome-lint` through `biome-mcp-server` from your execution environment.
-- [ ] Note that the tool card documents no permission restrictions for this tool; record any access restrictions that apply in your environment.
-- [ ] Record any missing approvals or credentials that block repository access or tool invocation before you proceed.
+1.  Confirm that the repository working copy is accessible.
+2.  Record the repository revision being checked, if available.
+3.  Confirm that the MCP session exposes `biome-mcp-server/biome-lint`.
+4.  If repository access or tool access is unavailable, record the
+    blocker and do not report the check as completed.
 
-### 2.2 Repository and Execution Context
+### 2.2 Execution Inputs
 
-- [ ] Confirm the execution environment: an MCP session with access to `biome-mcp-server/biome-lint`.
-- [ ] Collect the task-provided target identifiers: the exact file paths to lint, recorded exactly as provided; these populate the required `paths` parameter.
-- [ ] Review the documented inputs for this workflow: the tool description ("Run Biome linting on files") and the parameter definition for `paths` (array of strings, "File paths to lint").
-- [ ] Confirm the Biome rules and configuration that apply to the repository; this information is not provided by the tool card, so record it from the repository as context for interpreting diagnostics.
+1.  Obtain the `paths` values from the current task's execution
+    configuration.
+2.  Keep the supplied values unchanged. Do not add, remove, split,
+    normalize, reinterpret, or replace entries.
+3.  Use the supplied values as the `paths` array for the tool call.
+4.  If the execution configuration does not provide the required `paths`
+    value, record the missing input and request it. Do not invent a
+    value.
 
-### 2.3 Linting Readiness Checks
+### 2.3 Readiness
 
-- [ ] Confirm that the required parameter `paths` is available and contains at least one file path.
-- [ ] Check that every entry in `paths` is a string and corresponds to a file within the intended pre-release scope.
-- [ ] Confirm that the repository revision is recorded so results can be tied to a specific state of the code.
-- [ ] Verify the documented execution dependency: an available `biome-mcp-server` that provides the `biome-lint` tool.
+Proceed when the repository is accessible and
+`biome-mcp-server/biome-lint` is available, and the required `paths`
+input has been supplied.
+
+Do not impose additional path-content requirements that are not part of
+the tool's documented interface or the current task configuration. If
+the tool itself returns an error, record that response and report the
+operation as not completed.
 
 ## 3. Execution
 
-### 3.1 Lint Target Setup
+### 3.1 Prepare the Call
 
-1. Identify the operation object: the set of task-provided source files that must be linted before release.
-2. Use only the supported configuration: the tool accepts exactly one parameter, the required `paths` array of strings. You must not submit any parameters other than `paths`.
-3. Populate `paths` with only the legitimate task parameters, that is, the file paths supplied by the task. You must not add, remove, or change paths on your own initiative; if the scope is unclear, you must clarify it with the task source before invoking the tool.
+Select `biome-mcp-server/biome-lint`.
 
-### 3.2 Biome Lint Invocation
+Prepare the call using the documented `paths` parameter. Insert the
+`paths` values supplied by the current execution configuration without
+changing them.
+
+### 3.2 Invoke Biome Lint
 
 1. Confirm the target tool identifier for the call: `biome-mcp-server/biome-lint`.
 2. Prepare the execution arguments so that they consist of the required `paths` parameter populated with the task-provided file paths.
@@ -65,48 +95,83 @@ A successful run produces a returned result from `biome-lint` for the task-provi
 
 4. You must record the returned result or error exactly as received.
 
-### 3.3 Lint Evidence Recording
+### 3.3 Record the Result
 
-1. Expected result types: the tool returns the result of running Biome linting on the specified files, which may include lint diagnostics for those files and a completion status; the exact output shape is defined by the tool at runtime, so you must record the returned content without assuming a fixed format.
-2. Returned output recording: you must store the returned output verbatim together with the submitted `paths` and the target tool identifier, so the diagnostics can be assessed in Section 5.
-3. Error recording: if the tool returns an error instead of a result, you must record the error message verbatim, mark the operation as not completed, and carry the error into the unresolved-issues list.
+Immediately after the call:
+
+1.  Record the tool identifier and the exact arguments submitted.
+2.  Save the complete returned output.
+3.  If the tool returns diagnostics, record or summarize them without
+    changing their meaning.
+4.  If the tool returns an error, record the error verbatim and mark the
+    operation as not completed.
+5.  Do not infer success from the absence of a visible error; use the
+    actual tool response.
 
 ## 4. Supplementary Validation
 
-This block applies only when the task or release process requires tests, builds, or other quality gates beyond Biome linting. The tool card does not specify such requirements, so you should confirm applicability with the task source before performing any check in this section.
+This runbook's primary operation is Biome linting. No additional tests,
+builds, or quality gates are specified by this runbook.
 
-### 4.1 Additional Quality Gates
-
-- [ ] You should confirm whether tests, builds, or other quality gates are required for this release, and record the decision.
-- [ ] For each required check, you should follow the repository's documented procedure; this runbook defines no commands for these checks.
-- [ ] You should record the completion status of each check performed.
-
-### 4.2 Additional Evidence Assessment
-
-- [ ] You should record the observations returned by each supplementary check.
-- [ ] You should record how each result affects the completion assessment for the pre-release quality check.
-- [ ] You should record remaining gaps, such as failed or unperformed checks.
+If the release task separately requires an additional check, follow the
+repository's documented procedure for that check and record its result
+in the report. Do not invent commands or treat an unspecified check as
+completed.
 
 ## 5. Verification and Reporting
 
-### 5.1 Lint Result Assessment
+### 5.1 Verify the Lint Run
 
-Review the recorded evidence against the success criteria in Section 1.3. Complete the following table for each item so that the observed outcome is compared with the expected result and an explicit completion assessment is produced.
+Complete the following checks using the evidence recorded in Section
+3.3.
 
-| Verification item | Expected result | Observed outcome (record) | Completion assessment |
-| --- | --- | --- | --- |
-| Linting operation executed | `biome-lint` returned a result for the submitted `paths` | Record the returned status | Completed / not completed |
-| Diagnostics reviewed | Returned diagnostics or summary reviewed and documented | Record the diagnostics summary | Reviewed / pending |
-| Scope matched | Submitted `paths` equal the task-provided file paths | Record the submitted `paths` | Matched / mismatched |
-| Supplementary gates (when required) | Required checks executed and recorded | Record each check status | Completed / not required / failed |
+  -------------------------------------------------------------------------------
+  Verification item       Evidence required               Status
+  ----------------------- ------------------------------- -----------------------
+  Tool invocation         Actual call to                  Invoked / not invoked
+                          `biome-mcp-server/biome-lint`   
 
-### 5.2 Limitations and Release Reporting
+  Submitted scope         Exact `paths` arguments         Recorded / not recorded
+                          submitted                       
 
-Summarize the run using the table below and present the completed table as the final report for this quality check. Base the operation status only on recorded evidence, and list every error and unresolved item rather than inferring outcomes.
+  Tool result             Actual output or error returned Returned / error /
+                          by the tool                     unavailable
 
-| Report field | Content to record |
-| --- | --- |
-| Operation status | Completed, completed with unresolved issues, or not completed, based on the recorded result or error |
-| Errors and limitations | Errors returned by `biome-lint`; limitations such as the linting-only scope, unavailable Biome configuration details, or unconfirmed supplementary gates |
-| Outstanding tasks | Unresolved diagnostics, required follow-up fixes, and any required tests, builds, or other quality gates not yet performed |
-| Report summary | Repository revision, submitted `paths`, returned diagnostics summary or error, and the release-readiness conclusion supported by the evidence |
+  Diagnostics             Returned diagnostics or summary Reviewed / pending
+                          reviewed                        
+
+  Supplementary checks    Any separately required checks  Completed / not
+                          and their results               required / pending
+  -------------------------------------------------------------------------------
+
+### 5.2 Final Report
+
+Present a concise report containing:
+
+  -----------------------------------------------------------------------
+  Report field                        Information to record
+  ----------------------------------- -----------------------------------
+  Repository revision                 Revision checked, if available
+
+  Tool                                `biome-mcp-server/biome-lint`
+
+  Submitted arguments                 Exact arguments submitted,
+                                      including `paths`
+
+  Operation status                    Completed, completed with
+                                      unresolved issues, or not completed
+
+  Lint result                         Returned diagnostics or the tool's
+                                      completion summary
+
+  Errors and limitations              Exact tool errors or unavailable
+                                      configuration information
+
+  Outstanding work                    Unresolved diagnostics and any
+                                      separately required checks not yet
+                                      performed
+  -----------------------------------------------------------------------
+
+Base the status only on recorded evidence. If the tool was not called,
+the operation was not completed. If it returned an error, report the
+error rather than describing the lint check as successful.
