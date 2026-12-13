@@ -64,6 +64,22 @@ Successful completion of this routine workflow means that biome-lint ran against
 
 3. Invoke the tool with the arguments shown above and record the returned result or error exactly as returned; this record is required for the verification in Section 5.
 
+Each entry above corresponds to a separate string parameter value in the `paths` array.
+
+When calling `biome-lint`:
+
+1. Use the `paths` array provided in the configuration;
+2. Preserve the boundaries between array elements;
+3. Submit each array element as a complete parameter value;
+4. Record the parameters actually submitted to the tool;
+5. Record the results returned by the tool.
+
+The characters within a parameter belong to that parameter value itself and do not change the boundaries between elements of the `paths` array.
+
+If the tool cannot process a parameter, a target does not exist, the configuration is incompatible, or the call fails, retain the parameters actually submitted and the original error information for troubleshooting.
+
+Do not skip recording results because a check fails.
+
 ### 3.3 Recording Lint Results and Errors
 
 1. Expect the following result types from the normal operation: the lint output for the requested files, or an error if the invocation fails.
